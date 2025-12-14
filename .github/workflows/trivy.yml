@@ -15,7 +15,6 @@ jobs:
   trivy-scan:
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
       contents: read
 
     steps:
@@ -27,17 +26,20 @@ jobs:
           #docker build -t sadminriley/python-test:${{ github.sha }} .
           docker build -t ${{ github.event.inputs.image || 'sadminriley/python-test' }}:${{ github.sha }} .
 
-      - name: Post Trivy results
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: ${{ github.event.inputs.image || 'sadminriley/python-test' }}:${{ github.sha }}
-          format: sarif
-          output: trivy-results.sarif
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
+      - name: Run Trivy scan on PR
+        if: github.event_name == 'pull_request'
+        run: |
+          trivy image \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --format table \
+            ${{ github.event.inputs.image || 'sadminriley/python-test' }}:${{ github.sha }} \
+            > trivy-pr.txt
 
-      - name: Post Trivy results to Github Security
-        if: github.event_name != 'pull_request'
-        uses: github/codeql-action/upload-sarif@v4
+      - name: Comment Trivy results on PR
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
         with:
-          sarif_file: 'trivy-results.sarif'
+          header: trivy-scan
+          recreate: true
+          path: trivy-pr.txt
