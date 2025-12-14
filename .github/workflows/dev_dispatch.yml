@@ -69,10 +69,10 @@ jobs:
 
       - name: Render Kubernetes manifests
         run: |
-          envsubst < ops/deploy.tpl.yaml > ops/deployment.yaml
+          envsubst < ops/deploy.tpl.yaml > ops/deploy.yaml
           envsubst < ops/service.tpl.yaml > ops/service.yaml
 
       - name: Deploy to Kubernetes
         run: |
-          kubectl apply --dry-run=client -f ops/deployment.yaml
+          kubectl apply --dry-run=client -f ops/deploy.yaml
           kubectl apply --dry-run=client -f ops/service.yaml
