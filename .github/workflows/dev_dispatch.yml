@@ -72,7 +72,11 @@ jobs:
           envsubst < ops/deploy.tpl.yaml > ops/deploy.yaml
           envsubst < ops/service.tpl.yaml > ops/service.yaml
 
-      - name: Deploy to Kubernetes # Of course, this would not be a dry run if I had a real cluster to deploy to.
-        run: |
-          kubectl apply --validate=false --dry-run=client -f ops/deploy.yaml
-          kubectl apply --validate=false --dry-run=client -f ops/service.yaml
+      - name: Validate Kubernetes for Deployment # Of course, this would not be a dry run if I had a real cluster to deploy to.
+        uses: docker://ghcr.io/yannh/kubeconform:latest
+        with:
+          args: >
+            - strict
+            - ignore-missing-schemas
+            ops/deploy.yaml
+            ops/service.yaml
