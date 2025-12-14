@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-swish-r-deploy
+  labels:
+    app: python-swish-r
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-swish-r
+  template:
+    metadata:
+      labels:
+        app: python-swish-r
+    spec:
+      containers:
+        - name: py-r-dev
+          image: sadminriley/python-test:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep"]
+          args: ["infinity"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi" # you would of course tune this if you were not using minikube like I am here locally.
+            limits:
+              cpu: "250m"
+              memory: "128Mi"

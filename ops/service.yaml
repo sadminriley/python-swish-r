@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-swish-r
+  labels:
+    app: python-swish-r
+spec:
+  selector:
+    app: python-swish-r
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
