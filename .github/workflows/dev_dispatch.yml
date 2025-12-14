@@ -1,14 +1,25 @@
-name: Create ephemeral environment image for Python apps
+name: Create ephemeral environment Docker image
+
 on:
   workflow_dispatch:
     inputs:
+      container_name:
+        description: "Container name"
+        required: false
+        default: "app" # this gets subbed by APP_NAME.
+
       base_image:
-        description: "Base python image to build from"
+        description: "Base image to build from"
         required: true
         default: "python:3.12-slim"
 
+      name:
+        description: "Name of the environment"
+        required: false
+        default: "riley-minikube-python"
+
       packages:
-        description: "Pip packages to install"
+        description: "Packages to install on base image"
         required: false
 
       cpu:
@@ -21,7 +32,6 @@ on:
         required: true
         default: "512Mi"
 
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -33,6 +43,36 @@ jobs:
       - name: Show selected inputs
         run: |
           echo "Base image to build: ${{ github.event.inputs.base_image }}"
+          echo "Environment name: ${{ github.event.inputs.name }}"
           echo "Packages to be installed: ${{ github.event.inputs.packages }}"
           echo "CPU Requested: ${{ github.event.inputs.cpu }}"
           echo "Memory Requested: ${{ github.event.inputs.memory }}"
+
+      - name: Export template variables
+        run: |
+          cat <<EOF >> $GITHUB_ENV
+          DEPLOYMENT_NAME=${{ github.event.inputs.name }}
+          SERVICE_NAME=${{ github.event.inputs.name }}
+          # APP_NAME=${{ github.event.inputs.name }}
+          APP_NAME=app-${{ github.actor }}-${{ github.event.inputs.name }}-${{ github.run_number }}
+          CONTAINER_NAME=${{ github.event.inputs.container_name }}
+
+          IMAGE=${{ github.event.inputs.base_image }}
+          CPU_REQUEST=${{ github.event.inputs.cpu }}
+          MEMORY_REQUEST=${{ github.event.inputs.memory }}
+          CPU_LIMIT=${{ github.event.inputs.cpu }}
+          MEMORY_LIMIT=${{ github.event.inputs.memory }}
+
+          SERVICE_PORT=80
+          TARGET_PORT=8080
+          EOF
+
+      - name: Render Kubernetes manifests
+        run: |
+          envsubst < ops/deploy.tpl.yaml > ops/deployment.yaml
+          envsubst < ops/service.tpl.yaml > ops/service.yaml
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply --dry-run=client -f ops/deployment.yaml
+          kubectl apply --dry-run=client -f ops/service.yaml

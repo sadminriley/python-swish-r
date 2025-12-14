@@ -40,4 +40,12 @@ docker@minikube:~$ crictl images|grep python-test
 service/python-swish-r-deploy exposed
 ```
 - You can also forward the port via `kubectl port-forward svc/python-swish-r-deploy 8080:8080`
+- Optionally, open a shell on the container and run python to verify the port works:
+```
+kubectl exec -it deploy/python-swish-r-deploy -- bash                                                   [10:14:30]
+
+appuser@python-swish-r-deploy-6959f9c5c6-ktv58:/app$ python3 -m http.server 8080
+Serving HTTP on 0.0.0.0 port 8080 (http://0.0.0.0:8080/) ...
+```
+
 
