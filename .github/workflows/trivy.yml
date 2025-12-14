@@ -37,6 +37,7 @@ jobs:
           ignore-unfixed: true
 
       - name: Post Trivy results to Github Security
-        uses: github/codeql-action/upload-sarif@v3
+        if: if: github.event_name != 'pull_request'
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-results.sarif
