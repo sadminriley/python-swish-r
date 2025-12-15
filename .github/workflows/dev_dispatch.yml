@@ -88,7 +88,6 @@ jobs:
           CPU_LIMIT=${{ github.event.inputs.cpu }}
           MEMORY_LIMIT=${{ github.event.inputs.memory }}
 
-          # hpa stuff
           HPA_ENABLED=${{ github.event.inputs.hpa_enabled }}
           HPA_MIN_REPLICAS=${{ github.event.inputs.hpa_min_replicas }}
           HPA_MAX_REPLICAS=${{ github.event.inputs.hpa_max_replicas }}
