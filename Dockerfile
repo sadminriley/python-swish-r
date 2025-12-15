@@ -20,12 +20,9 @@ RUN apt-get update && \
     ln -s /usr/bin/python2 /usr/bin/python && \
     rm -rf /var/lib/apt/lists/*
 
-
 RUN python3 -m venv /opt/venv
 
-
 WORKDIR /app
-
 
 COPY requirements.txt .
 
@@ -33,9 +30,7 @@ COPY requirements.txt .
 RUN useradd -m appuser && \
     chown -R appuser:appuser /opt/venv /app
 
-
 USER appuser
-
 
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
