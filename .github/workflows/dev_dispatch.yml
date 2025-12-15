@@ -109,7 +109,7 @@ jobs:
       - name: Validate Kubernetes for Deployment # Of course, this would not be a dry run if I had a real cluster to deploy to.
         uses: docker://ghcr.io/yannh/kubeconform:latest
         with:
-          args: "-strict -ignore-missing-schemas ops/*.yaml"
+          args: "-strict -ignore-missing-schemas ops/deploy.yaml ops/service.yaml ops/hpa.yaml"
 
       - name: Upload rendered manifests as build artifacts
         uses: actions/upload-artifact@v4
