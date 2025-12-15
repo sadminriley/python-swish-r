@@ -57,7 +57,6 @@ on:
         required: false
         default: "60"
 
-
 jobs:
   deploy-docker-k8s:
     runs-on: ubuntu-latest
@@ -109,7 +108,7 @@ jobs:
       - name: Validate Kubernetes for Deployment # Of course, this would not be a dry run if I had a real cluster to deploy to.
         uses: docker://ghcr.io/yannh/kubeconform:latest
         with:
-          args: "-strict -ignore-missing-schemas ops/*.yaml"
+          args: "-strict -ignore-missing-schemas ops/deploy.yaml ops/service.yaml ops/hpa.yaml"
 
       - name: Upload rendered manifests as build artifacts
         uses: actions/upload-artifact@v4
@@ -119,3 +118,26 @@ jobs:
             ops/deploy.yaml
             ops/service.yaml
             ops/hpa.yaml
+
+      - name: Set up Docker Buildx
+        if: github.event.inputs.push_to_dockerhub == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: github.event.inputs.push_to_dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push image
+        if: github.event.inputs.push_to_dockerhub == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            BASE_IMAGE=${{ github.event.inputs.base_image }}
+          tags: |
+            sadminriley/${{ github.event.inputs.name }}:latest
+            sadminriley/${{ github.event.inputs.name }}:${{ github.run_number }}
