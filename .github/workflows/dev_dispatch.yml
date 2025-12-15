@@ -32,8 +32,34 @@ on:
         required: true
         default: "512Mi"
 
+      push_to_dockerhub:
+        description: "Push built image to dockerhub"
+        required: false
+        default: "false"
+
+      hpa_enabled:
+        description: "Enable HPA"
+        required: false
+        default: "false"
+
+      hpa_min_replicas:
+        description: "HPA min replicas"
+        required: false
+        default: "1"
+
+      hpa_max_replicas:
+        description: "HPA max replicas"
+        required: false
+        default: "3"
+
+      hpa_cpu_target_percentage:
+        description: "HPA CPU target percentage"
+        required: false
+        default: "60"
+
+
 jobs:
-  deploy:
+  deploy-docker-k8s:
     runs-on: ubuntu-latest
 
     steps:
@@ -56,12 +82,17 @@ jobs:
           # APP_NAME=${{ github.event.inputs.name }}
           APP_NAME=app-${{ github.actor }}-${{ github.event.inputs.name }}-${{ github.run_number }}
           CONTAINER_NAME=${{ github.event.inputs.container_name }}
-
           IMAGE=${{ github.event.inputs.base_image }}
           CPU_REQUEST=${{ github.event.inputs.cpu }}
           MEMORY_REQUEST=${{ github.event.inputs.memory }}
           CPU_LIMIT=${{ github.event.inputs.cpu }}
           MEMORY_LIMIT=${{ github.event.inputs.memory }}
+
+          # hpa stuff
+          HPA_ENABLED=${{ github.event.inputs.hpa_enabled }}
+          HPA_MIN_REPLICAS=${{ github.event.inputs.hpa_min_replicas }}
+          HPA_MAX_REPLICAS=${{ github.event.inputs.hpa_max_replicas }}
+          HPA_CPU_TARGET_PERCENTAGE=${{ github.event.inputs.hpa_cpu_target_percentage }}
 
           SERVICE_PORT=80
           TARGET_PORT=8080
@@ -72,15 +103,17 @@ jobs:
           envsubst < ops/deploy.tpl.yaml > ops/deploy.yaml
           envsubst < ops/service.tpl.yaml > ops/service.yaml
 
+          if [ "${HPA_ENABLED}" = "true" ]; then
+            envsubst < ops/hpa.tpl.yaml > ops/hpa.yaml
+          fi
+
       - name: Validate Kubernetes for Deployment # Of course, this would not be a dry run if I had a real cluster to deploy to.
         uses: docker://ghcr.io/yannh/kubeconform:latest
         with:
-          args: "-strict -ignore-missing-schemas ops/deploy.yaml ops/service.yaml"
+          args: "-strict -ignore-missing-schemas ops/*.yaml"
 
       - name: Upload rendered manifests as build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: k8s-manifests-${{ github.event.inputs.name }}
-          path: |
-            ops/deploy.yaml
-            ops/service.yaml
+          path: ops/*.yaml
