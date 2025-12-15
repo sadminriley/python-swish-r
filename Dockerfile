@@ -1,5 +1,6 @@
 # Still in LTS as of june '24. python2 support isn't a thing in 26.04(ubuntu:latest) either
-FROM ubuntu:22.04
+ARG BASE_IMAGE=ubuntu:22.04
+FROM ${BASE_IMAGE}
 
 
 ENV DEBIAN_FRONTEND=noninteractive \
