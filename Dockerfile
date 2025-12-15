@@ -1,5 +1,5 @@
 # Still in LTS as of june '24. python2 support isn't a thing in 26.04(ubuntu:latest) either
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 
 ENV DEBIAN_FRONTEND=noninteractive \
