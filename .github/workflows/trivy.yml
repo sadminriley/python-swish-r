@@ -39,10 +39,20 @@ jobs:
             ${{ github.event.inputs.image || 'sadminriley/python-test' }}:${{ github.sha }} \
             > trivy-pr.txt
 
-      - name: Comment Trivy results on PR
+      - name: Publish Trivy Output to Summary
         if: github.event_name == 'pull_request'
-        uses: marocchino/sticky-pull-request-comment@v2
-        with:
-          header: trivy-scan
-          recreate: true
-          path: trivy-pr.txt
+        run: |
+          if [[ -s trivy-pr.txt ]]; then
+            {
+              echo "### Trivy Security Scan"
+              echo "<details><summary>Click to expand</summary>"
+              echo ""
+              echo '```text'
+              cat trivy-pr.txt
+              echo '```'
+              echo "</details>"
+            } >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### Trivy Security Scan" >> $GITHUB_STEP_SUMMARY
+            echo "No CRITICAL or HIGH vulnerabilities found." >> $GITHUB_STEP_SUMMARY
+          fi
