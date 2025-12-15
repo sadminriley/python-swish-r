@@ -1,3 +1,10 @@
+name: Build and push image to dockerhub
+
+on:
+  push:
+    branches:
+      - main
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
