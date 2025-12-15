@@ -27,7 +27,7 @@ jobs:
           docker build -t ${{ github.event.inputs.image || 'sadminriley/python-test' }}:${{ github.sha }} .
 
       - name: Setup Trivy
-        uses: aquasecurity/setup-trivy@v0.2.0
+        uses: aquasecurity/setup-trivy@v0.2.4
 
       - name: Run Trivy scan on PR
         if: github.event_name == 'pull_request'
